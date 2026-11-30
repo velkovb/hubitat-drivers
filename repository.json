@@ -43,6 +43,12 @@
       "category": "Security",
       "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/sjcgq11lm/packageManifest.json",
       "description": "Local Zigbee leak detection with wet and dry timestamps, battery telemetry, and offline monitoring."
+    },
+    {
+      "name": "Aqara Radiator Thermostat E1",
+      "category": "Climate Control",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/radiator-thermostat-e1/packageManifest.json",
+      "description": "SRTS-A01 E1 preview following Zigbee2MQTT mappings: heat/off, targets, presets, settings and heartbeat reports; no fabricated valve state."
     }
   ]
 }

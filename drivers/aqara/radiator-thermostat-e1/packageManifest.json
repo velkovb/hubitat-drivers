@@ -1,0 +1,18 @@
+{
+  "packageName": "Aqara Radiator Thermostat E1",
+  "author": "velkovb",
+  "version": "0.1.0",
+  "dateReleased": "2026-11-30",
+  "category": "Climate Control",
+  "tags": ["Zigbee"],
+  "releaseNotes": "Initial E1 preview following Zigbee2MQTT protocol mappings. Heat/off, setpoint, presets, settings and heartbeat reports; no fabricated valve operating state. External sensor enrollment and schedule programming are not implemented.",
+  "documentationLink": "https://github.com/velkovb/hubitat-drivers/tree/main/drivers/aqara/radiator-thermostat-e1",
+  "licenseFile": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/LICENSE",
+  "drivers": [{
+    "id": "24fdb9ed-bd7f-4ae4-9338-80a870bc8ca6",
+    "name": "Aqara Radiator Thermostat E1",
+    "namespace": "velkovb",
+    "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/radiator-thermostat-e1/aqara-e1.groovy",
+    "required": true
+  }]
+}

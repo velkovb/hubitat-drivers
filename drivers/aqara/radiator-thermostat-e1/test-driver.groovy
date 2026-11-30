@@ -80,3 +80,9 @@ report('FCC0','00F7','6629'); report('FCC0','00F7','nothex'); d.parse('malformed
 d.zigbee.calls.clear(); d.calibrate(); assert d.zigbee.calls[0].args[0..3]==[0xFCC0,0x0270,0x20,1]
 d.zigbee.calls.clear(); d.setPreset('manual'); assert d.zigbee.calls[0].args[0..3]==[0xFCC0,0x0272,0x20,0]
 println 'PASS: E1 protocol mappings, reports, heartbeat, boundary validation and honest operating state'
+def schedule='mon,fri|08:00,24|18:00,17|23:00,22|08:00,22'
+def packet='042201E0000009600438000006A405640000089881E000000898'
+assert d.encodeSchedule(schedule)==packet
+report('FCC0','0276',packet); assert d.current.scheduleSettings==schedule
+reject { d.encodeSchedule('mon|08:00,24|08:30,17|23:00,22|08:00,22') }
+println 'PASS: E1 schedule encoding and readback'

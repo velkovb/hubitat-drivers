@@ -14,3 +14,7 @@ Hub device 582, Dining Room TRV, Aqara E1 SRTS-A01. New driver code 2320, namesp
 Not yet validated live: incoming E1 heartbeat with this new driver, full battery report, fresh window-open report, preset changes, child-lock/detection writes, away temperature write, calibration command, sensor enrollment, schedule programming or OTA. Last three advanced functions are not exposed by this preview. Device radio acknowledgments and setpoint reports do not independently prove radiator heat output or valve position.
 
 The old driver's window-open mapping was reversed: correct Z2M mapping is 1=true, 0=false. An old/stale 'open' value is not evidence of a physically open window.
+
+## Schedule programming (v0.2.0)
+
+Read the original schedule, programmed a 20.5 °C test transition, verified device readback, and restored the original 21 °C transition with device readback. Schedule stayed disabled. Timed execution was outside this test.

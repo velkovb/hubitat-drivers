@@ -1,6 +1,6 @@
 # Aqara Radiator Thermostat E1
 
-Independent Hubitat driver for SRTS-A01 (`LUMI`, `lumi.airrtc.agl001`), namespace `velkovb`, version 0.1.0 preview.
+Independent Hubitat driver for SRTS-A01 (`LUMI`, `lumi.airrtc.agl001`), namespace `velkovb`, version 0.2.0 preview.
 
 ## Protocol and behavior
 
@@ -34,7 +34,7 @@ The E1 exposes no verified live heating/valve position in the Z2M definition. `t
 
 Supported: heat/off, target temperature, all three presets, detection settings, child lock, away target, explicit calibration, schedule enable/disable, identify, heartbeat diagnostics and report parsing. Configure/initialize preserve device settings and never recalibrate the valve. Optional 15-minute polling reads supported settings only.
 
-Not implemented in this preview: external sensor enrollment/temperature injection, schedule programming/decoding, and OTA initiation. Sensor status and existing schedule enable/disable remain available. These require the vendor-specific packet formats, not a simple attribute write, and are not advertised as supported commands.
+Not implemented in this preview: external sensor enrollment/temperature injection, and OTA initiation. Sensor status remains available. These require the vendor-specific packet formats, not a simple attribute write, and are not advertised as supported commands.
 
 ## Migration and validation
 
@@ -45,3 +45,7 @@ Offline tests execute the real driver with Hubitat boundary stubs. They cover Z2
 Live 2026-11-30: compiled and installed on dining E1; target 24 C and restored 25 C confirmed by device reports. Detailed final validation is recorded in LIVE-VALIDATION.md. Calibration, schedule changes and external sensor control are not automatically exercised.
 
 License: MIT. This is an independent implementation of the protocol, not a copy of the community driver or Z2M code.
+
+## Programming the onboard schedule
+
+Use `readSchedule` to retrieve stored settings. Use `setScheduleSettings` with four transitions, for example `mon,fri|08:00,24|18:00,17|23:00,22|08:00,22`. Temperatures are Celsius. Transitions must be at least an hour apart and fit within 24 hours. The driver displays the device readback in `scheduleSettings`. Programming does not enable the schedule. Leave it disabled when webCoRE controls the radiator.

@@ -18,6 +18,8 @@ This repository contains custom Hubitat drivers for devices that benefit from lo
 | [Zemismart ZMS-206EU-2 Screen Switch](drivers/zemismart/zms-206eu-2/) | Zigbee | **Preview v0.2.0** — both relays, screen names and 60-second radar timeout readback verified on one ZMS-206EU-2-B | [Installation and validation](drivers/zemismart/zms-206eu-2/README.md) |
 | [MOES Star Feather Zigbee Switch](drivers/moes/star-feather/) | Zigbee | **Preview v0.1.0** — one to four gangs with relay, scene and timer controls | [Features and installation](drivers/moes/star-feather/README.md) |
 
+| [Aqara Radiator Thermostat E1](drivers/aqara/radiator-thermostat-e1/) | Zigbee | **Preview v0.1.0** — heat/off, targets and webCoRE control verified; external sensor enrollment and schedule programming not implemented | [Features and validation](drivers/aqara/radiator-thermostat-e1/README.md) |
+
 More devices may be added under `drivers/<manufacturer>/<device>/`.
 
 ## Installation

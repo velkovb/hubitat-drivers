@@ -1,12 +1,12 @@
 /*
- * Aqara Radiator Thermostat E1 (SRTS-A01), v0.1.0
+ * Aqara Radiator Thermostat E1 (SRTS-A01), v0.2.0
  * Copyright 2026 Borislav Velkov. SPDX-License-Identifier: MIT
  * Independent implementation. Protocol reference: zigbee-herdsman-converters
  * src/devices/lumi.ts (SRTS-A01), src/lib/lumi.ts (lumi_trv and trv heartbeat).
  */
 import groovy.transform.Field
 
-@Field static final String VERSION = '0.1.0'
+@Field static final String VERSION = '0.2.0'
 @Field static final Map OPTIONS = [
     preset:[attr:0x0272, values:[manual:0, auto:1, away:2]],
     windowDetection:[attr:0x0273, values:[off:0, on:1]],
@@ -47,6 +47,9 @@ metadata {
         command 'setAwayPresetTemperature', [[name:'Temperature (C, -10 to 35)',type:'NUMBER']]
         command 'calibrate'
         command 'identify'
+        attribute 'scheduleSettings', 'string'
+        command 'readSchedule'
+        command 'setScheduleSettings', [[name:'Days and four time,temperature pairs (Celsius)',type:'STRING']]
         fingerprint profileId:'0104', manufacturer:'LUMI', model:'lumi.airrtc.agl001', deviceJoinName:'Aqara Radiator Thermostat E1'
     }
     preferences {
@@ -121,6 +124,66 @@ List<String> setAwayPresetTemperature(Object value) {
 }
 List<String> calibrate() { dispatch(writeAttr(0xFCC0,0x0270,0x20,1)) }
 List<String> identify() { dispatch(zigbee.command(0x0003,0x00,[destEndpoint:1],200,'0300')) }
+
+@Field static final List<String> SCHEDULE_DAYS = ['mon','tue','wed','thu','fri','sat','sun']
+
+List<String> readSchedule() { dispatch(readAttr(0xFCC0,0x0276)) }
+
+List<String> setScheduleSettings(String schedule) {
+    dispatch(zigbee.writeAttribute(0xFCC0,0x0276,0x41,'1A' + encodeSchedule(schedule),params(0xFCC0),1000) +
+        readAttr(0xFCC0,0x0276))
+}
+
+String encodeSchedule(String schedule) {
+    List<String> parts = schedule.trim().split(/[|]/, -1).toList()
+    if (parts.size() != 5) throw new IllegalArgumentException('Provide days and exactly four transitions')
+    int days = 0
+    parts[0].split(',', -1).each { day ->
+        int index = SCHEDULE_DAYS.indexOf(day.trim())
+        if (index < 0) throw new IllegalArgumentException("Invalid day: ${day}")
+        days |= 1 << (index + 1)
+    }
+    String result = String.format('04%02X', days)
+    int previous = -1
+    int duration = 0
+    parts.drop(1).each { transition ->
+        def match = transition.trim() =~ /^(\d{1,2}):(\d{2}),\s*(\d+(?:\.\d{1,2})?)$/
+        if (!match.matches()) throw new IllegalArgumentException('Use HH:mm,temperature for each transition')
+        int hour = match[0][1].toInteger()
+        int minute = match[0][2].toInteger()
+        BigDecimal temperature = match[0][3].toBigDecimal()
+        if (hour > 23 || minute > 59 || temperature < 5G || temperature > 30G)
+            throw new IllegalArgumentException('Use valid times and temperatures from 5 to 30 C')
+        int time = hour * 60 + minute
+        boolean wraps = previous >= 0 && time < previous
+        if (previous >= 0) {
+            int gap = time - previous + (wraps ? 1440 : 0)
+            if (gap < 60) throw new IllegalArgumentException('Transitions must be at least one hour apart')
+            duration += gap
+        }
+        if (duration > 1440) throw new IllegalArgumentException('The schedule must fit within 24 hours')
+        result += String.format('%04X0000%04X', time | (wraps ? 0x8000 : 0), (temperature * 100G).intValueExact())
+        previous = time
+    }
+    result
+}
+
+void reportSchedule(String raw) {
+    if (raw.size() == 54 && raw.startsWith('1A')) raw = raw.substring(2)
+    if (!(raw ==~ /(?i)04[0-9a-f]{50}/)) return
+    int mask = Integer.parseInt(raw.substring(2,4),16)
+    List days = SCHEDULE_DAYS.findAll { day -> (mask & (1 << (SCHEDULE_DAYS.indexOf(day) + 1))) != 0 }
+    if (!days) return
+    List transitions = []
+    for (int offset = 4; offset < 52; offset += 12) {
+        int time = Integer.parseInt(raw.substring(offset,offset+4),16) & 0x7FFF
+        BigDecimal celsius = Integer.parseInt(raw.substring(offset+8,offset+12),16) / 100G
+        if (time >= 1440 || celsius < 5G || celsius > 30G) return
+        transitions << String.format('%02d:%02d,%s', time.intdiv(60),time % 60,celsius.toPlainString())
+    }
+    sendEvent(name:'scheduleSettings',value:days.join(',') + '|' + transitions.join('|'))
+}
+
 List<String> unsupported() { log.warn 'Unsupported by E1; use heat/off and setPreset'; [] }
 List<String> auto() { unsupported() }
 List<String> cool() { unsupported() }
@@ -158,6 +221,7 @@ void presetEvent(Long n) {
     sendEvent(name:'preset',value:([0L:'manual',1L:'auto',2L:'away'][n] ?: 'unknown'))
 }
 void handleAttribute(Integer cluster,Integer attr,String raw) {
+    if (cluster == 0xFCC0 && attr == 0x0276) { reportSchedule(raw); return }
     if (cluster == 0xFCC0 && attr == 0x00F7) { heartbeat(raw); return }
     Long n = hex(raw)
     if (n == null) return

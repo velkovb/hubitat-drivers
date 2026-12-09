@@ -3,6 +3,12 @@
   "gitHubUrl": "https://github.com/velkovb/hubitat-drivers",
   "packages": [
     {
+      "name": "Aqara Power Plug H2 EU (SP-P05E)",
+      "category": "Control",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/h2-power-plug/packageManifest.json",
+      "description": "Local Zigbee driver for the SP-P05E plug with relay control, status LED settings, power and energy reporting."
+    },
+    {
       "name": "Aqara H2 EU Wall Outlet (Local Zigbee)",
       "category": "Control",
       "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/h2-wall-outlet/packageManifest.json",

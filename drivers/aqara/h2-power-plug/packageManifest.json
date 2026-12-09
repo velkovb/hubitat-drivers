@@ -1,0 +1,20 @@
+{
+  "packageName": "Aqara Power Plug H2 EU (SP-P05E)",
+  "author": "velkovb",
+  "version": "0.1.0",
+  "dateReleased": "2026-12-09",
+  "category": "Control",
+  "tags": "Zigbee",
+  "releaseNotes": "Initial preview with relay control, status-light settings, Identify, and power and energy reporting.",
+  "documentationLink": "https://github.com/velkovb/hubitat-drivers/blob/main/drivers/aqara/h2-power-plug/README.md",
+  "licenseFile": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/LICENSE",
+  "drivers": [
+    {
+      "id": "8e85dc86-ac52-4427-97ba-23fb5fc6dd6c",
+      "name": "Aqara Power Plug H2 EU (SP-P05E)",
+      "namespace": "velkovb",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/h2-power-plug/aqara-h2-power-plug.groovy",
+      "required": true
+    }
+  ]
+}

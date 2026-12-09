@@ -1,0 +1,68 @@
+diff --git a/driver.groovy b/driver.groovy
+index 692b0d8..7eb5143 100644
+--- a/driver.groovy
++++ b/driver.groovy
+@@ -60,2 +60,2 @@ def zwaveEvent(hubitat.zwave.Command cmd) { //	catch all unhandled events
+-	log.warn "Uncaptured/unhandled event for ${device.displayName}: ${cmd} to ${result.inspect()} and ${cmd.toString()}"
+-	//return createEvent(descriptionText: "Uncaptured event for ${device.displayName}: ${cmd}")
++	log.warn "Unhandled Z-Wave event for ${device.displayName}: ${cmd}"
++	return null
+@@ -106,4 +106,3 @@ def zwaveEvent(hubitat.zwave.commands.thermostatsetpointv2.ThermostatSetpointRep
+-	//def currentTemperature = currentDouble("heatingSetpoint")	//current app setpoint
+-	//def nextTemperature = currentDouble("nextHeatingSetpoint")	// app next setpoint
+-	def currentTemperature = device.currentValue("heatingSetpoint").doubleValue()	//current app setpoint
+-	def nextTemperature = device.currentValue("nextHeatingSetpoint").doubleValue()
++	Double currentTemperature = readSetpoint("heatingSetpoint")
++	Double nextTemperature = readSetpoint("nextHeatingSetpoint")
++	boolean hasPendingSetpoint = nextTemperature != null && nextTemperature != currentTemperature
+@@ -121,2 +120,4 @@ def zwaveEvent(hubitat.zwave.commands.thermostatsetpointv2.ThermostatSetpointRep
+-			state.lastSentTemperature = radiatorTemperature
+-            eventList << createEvent(name:"nextHeatingSetpoint", value: state.lastSentTemperature, unit: getTemperatureScale())
++			if (!hasPendingSetpoint) {
++				state.lastSentTemperature = radiatorTemperature
++				eventList << createEvent(name: "nextHeatingSetpoint", value: radiatorTemperature, unit: getTemperatureScale())
++			}
+@@ -160 +161,4 @@ def zwaveEvent(hubitat.zwave.commands.sensormultilevelv5.SensorMultilevelReport
+-    if (state.temperature.toFloat() < state.lastSentTemperature.toFloat()){ //device.currentValue("thermostatSetpoint")
++    Double confirmedSetpoint = readSetpoint("heatingSetpoint")
++    if (cmd.sensorType != 0x01 || confirmedSetpoint == null) return events
++
++    if (state.temperature.toFloat() < confirmedSetpoint) {
+@@ -203,5 +207,2 @@ def zwaveEvent(hubitat.zwave.commands.wakeupv2.WakeUpNotification cmd) {
+-    //def nextHeatingSetpoint = currentDouble("nextHeatingSetpoint")
+-	//def heatingSetpoint = currentDouble("heatingSetpoint")
+-        
+-    def nextHeatingSetpoint = device.currentValue("nextHeatingSetpoint").doubleValue()	//current app setpoint
+-	def heatingSetpoint = device.currentValue("heatingSetpoint").doubleValue()
++	Double nextHeatingSetpoint = readSetpoint("nextHeatingSetpoint")
++	Double heatingSetpoint = readSetpoint("heatingSetpoint")
+@@ -209 +210 @@ def zwaveEvent(hubitat.zwave.commands.wakeupv2.WakeUpNotification cmd) {
+-	if (nextHeatingSetpoint != 0 && nextHeatingSetpoint != heatingSetpoint) {
++	if (nextHeatingSetpoint != null && nextHeatingSetpoint != 0 && nextHeatingSetpoint != heatingSetpoint) {
+@@ -240,0 +242,2 @@ def zwaveEvent(hubitat.zwave.commands.wakeupv2.WakeUpNotification cmd) {
++	} else if (heatingSetpoint == null) {
++		cmds << zwave.thermostatSetpointV1.thermostatSetpointGet(setpointType: 1).format()
+@@ -242 +245 @@ def zwaveEvent(hubitat.zwave.commands.wakeupv2.WakeUpNotification cmd) {
+-    
++
+@@ -351,4 +353,0 @@ def configure() {
+-//test    
+-    sendEvent(name: "heatingSetpoint", value: "10")
+-    sendEvent(name: "nextHeatingSetpoint", value: "10")
+-//test end
+@@ -378,10 +377,5 @@ def fromCelsiusToLocal(Double degrees) {
+-def currentDouble(attributeName) {
+-    log.debug " cirnt doub $attributeName"
+-	if(device.currentValue(attributeName)) {
+-        log.debug "curent doble used ${device.currentValue(attributeName).doubleValue()}"
+-		return device.currentValue(attributeName).doubleValue()
+-	}
+-	else {
+-        log.debug " count double ret 13"
+-		return 0d
+-	}
++private Double readSetpoint(String attributeName) {
++    def value = device.currentValue(attributeName)
++    if (value instanceof Number) return value.doubleValue()
++    String text = value?.toString()?.trim()
++    return text?.isDouble() ? text.toDouble() : null

@@ -20,6 +20,8 @@ This repository contains custom Hubitat drivers for devices that benefit from lo
 
 | [Aqara Radiator Thermostat E1](drivers/aqara/radiator-thermostat-e1/) | Zigbee | **Preview v0.2.0** — heat/off, webCoRE control and onboard schedule read/write verified | [Features and validation](drivers/aqara/radiator-thermostat-e1/README.md) |
 
+| [frient SMSZB-120 Smoke Alarm](drivers/frient/smszb-120/) | Zigbee | **Preview v0.1.0** — telemetry and test-status timeout checked on one alarm | [Features and validation](drivers/frient/smszb-120/README.md) |
+
 More devices may be added under `drivers/<manufacturer>/<device>/`.
 
 ## Installation

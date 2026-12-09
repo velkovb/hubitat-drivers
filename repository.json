@@ -49,6 +49,12 @@
       "category": "Climate Control",
       "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/radiator-thermostat-e1/packageManifest.json",
       "description": "SRTS-A01 E1 preview following Zigbee2MQTT mappings: heat/off, targets, presets, settings and heartbeat reports; no fabricated valve state."
+    },
+    {
+      "name": "frient SMSZB-120 Smoke Alarm",
+      "category": "Safety & Security",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/frient/smszb-120/packageManifest.json",
+      "description": "Zigbee smoke alarm preview with network test events, diagnostics and timed siren commands."
     }
   ]
 }

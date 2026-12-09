@@ -1,0 +1,21 @@
+{
+  "category": "Safety & Security",
+  "packageName": "frient SMSZB-120 Smoke Alarm",
+  "version": "0.1.0",
+  "documentationLink": "https://github.com/velkovb/hubitat-drivers/tree/main/drivers/frient/smszb-120",
+  "dateReleased": "2026-12-09",
+  "licenseFile": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/LICENSE",
+  "tags": [
+    "Zigbee"
+  ],
+  "drivers": [
+    {
+      "name": "frient SMSZB-120 Smoke Alarm",
+      "required": true,
+      "id": "577b6ca2-c7e8-4295-ba11-8c4f3700038c",
+      "namespace": "velkovb",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/frient/smszb-120/frient-smszb-120.groovy"
+    }
+  ],
+  "author": "velkovb"
+}

@@ -1,0 +1,20 @@
+{
+  "packageName": "POPP Radiator Thermostat",
+  "author": "velkovb",
+  "version": "0.1.0",
+  "dateReleased": "2026-12-10",
+  "category": "Climate Control",
+  "tags": "ZWave",
+  "releaseNotes": "Initial preview for POPP Z-Wave fingerprint 0002:0115:A010 with queued heating targets, temperature and battery reports.",
+  "documentationLink": "https://github.com/velkovb/hubitat-drivers/blob/main/drivers/popp/radiator-thermostat/README.md",
+  "licenseFile": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/LICENSE",
+  "drivers": [
+    {
+      "id": "30577a30-72f6-47c6-8936-0526a81210b4",
+      "name": "POPP Radiator Thermostat",
+      "namespace": "velkovb",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/popp/radiator-thermostat/popp-radiator-thermostat.groovy",
+      "required": true
+    }
+  ]
+}

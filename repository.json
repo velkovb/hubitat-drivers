@@ -3,6 +3,12 @@
   "gitHubUrl": "https://github.com/velkovb/hubitat-drivers",
   "packages": [
     {
+      "name": "POPP Radiator Thermostat",
+      "category": "Climate Control",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/popp/radiator-thermostat/packageManifest.json",
+      "description": "Local Z-Wave driver for POPP 0002:0115:A010 with queued heating targets, room temperature and battery reporting."
+    },
+    {
       "name": "Aqara Power Plug H2 EU (SP-P05E)",
       "category": "Control",
       "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/h2-power-plug/packageManifest.json",

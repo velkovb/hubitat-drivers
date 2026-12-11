@@ -11,6 +11,7 @@ class DriverHarness extends Script {
     def run() {}
     def metadata(Closure c) {}
     def getTemperatureScale() { scale }
+    long now() { 123456789L }
     def sendEvent(Map m) { events << m; current[m.name]=m.value }
     def unschedule(String s=null) { if(s) jobs.remove(s); else jobs.clear() }
     def runIn(int n,String s) { jobs[s]=n }
@@ -62,16 +63,19 @@ assert d.current.heatingSetpoint==21G; assert d.current.temperature==22G
 d.zigbee.calls.clear(); d.setHeatingSetpoint(21.5)
 assert d.zigbee.calls[0].args[0..3]==[0x0201,0x0012,0x29,2150]
 assert d.current.heatingSetpoint==21G
+assert d.current.requestedHeatingSample=='21.5|123456789'
 reject { d.setHeatingSetpoint(4) }; reject { d.setHeatingSetpoint(31) }
 reject { d.setThermostatMode('auto') }; reject { d.setPreset('invalid') }
 d.setScale('F'); d.zigbee.calls.clear(); d.setHeatingSetpoint(68)
 assert d.zigbee.calls[0].args[3]==2000
+assert d.current.requestedHeatingSample=='68.0|123456789'
 report('0201','0000','07D0'); assert d.current.temperature==68G
 d.setScale('C')
 // Heartbeat: preset manual, local 22 C, internal target 5 C, battery 80.
 report('FCC0','00F7','652000662998086729F401692050')
 assert d.current.temperature==22G
 assert d.current.internalHeatingSetpoint==5G
+assert d.current.heartbeatHeatingSample=='5.0|123456789'
 assert d.current.heatingSetpoint==21G // heartbeat target must not overwrite occupied target
 assert d.current.battery==80L
 report('FCC0','00F7','0D2319080000'); assert d.current.firmwareVersion=='0.0.0_0825'

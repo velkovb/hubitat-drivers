@@ -1,13 +1,13 @@
 {
   "packageName": "Aqara Radiator Thermostat E1",
   "author": "velkovb",
-  "version": "0.2.0",
-  "dateReleased": "2026-11-30",
+  "version": "0.2.1",
+  "dateReleased": "2026-12-11",
   "category": "Climate Control",
   "tags": [
     "Zigbee"
   ],
-  "releaseNotes": "Add onboard weekly schedule programming and readback. Writing and restoring a stored transition verified on an E1 with its built-in schedule disabled.",
+  "releaseNotes": "Add timestamped heating setpoint requests and device heartbeat samples for room heating monitors.",
   "documentationLink": "https://github.com/velkovb/hubitat-drivers/tree/main/drivers/aqara/radiator-thermostat-e1",
   "licenseFile": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/LICENSE",
   "drivers": [

@@ -1,6 +1,6 @@
 # Aqara Radiator Thermostat E1
 
-Independent Hubitat driver for SRTS-A01 (`LUMI`, `lumi.airrtc.agl001`), namespace `velkovb`, version 0.2.0 preview.
+Independent Hubitat driver for SRTS-A01 (`LUMI`, `lumi.airrtc.agl001`), namespace `velkovb`, version 0.2.1 preview.
 
 ## Protocol and behavior
 
@@ -27,6 +27,8 @@ Uses the Zigbee2MQTT/zigbee-herdsman-converters E1 definition and `lumi_trv` map
 | Battery voltage | 0001:0020 | decivolts |
 
 FCC0 transactions include manufacturer code 0x115F and endpoint 1. Local temperature is report-only, including heartbeat tag 102; it is not polled. Heartbeat tag 103 is a separate `internalHeatingSetpoint`, because it can be frost/away temperature rather than the occupied heating target. Driver state changes come from received device reports/readbacks, never optimistic command echoes.
+
+The `requestedHeatingSample` and `heartbeatHeatingSample` monitoring attributes carry a temperature in the hub scale, followed by `|` and the hub timestamp in Unix epoch milliseconds. The request sample records a setpoint command sent by the driver. The heartbeat sample records the valve's internal target from heartbeat tag 103. The reported occupied target remains available as `heatingSetpoint`.
 
 The E1 exposes no verified live heating/valve position in the Z2M definition. `thermostatOperatingState` is intentionally unset and `operatingStateSupport` is `unavailable`. No fabricated idle/heating values or estimates. A broad Thermostat capability is retained for Hubitat integrations; fan/cooling/auto-mode commands do not operate the device. Use `setPreset('auto')` for the E1 preset.
 

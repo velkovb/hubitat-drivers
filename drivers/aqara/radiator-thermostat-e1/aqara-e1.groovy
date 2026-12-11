@@ -1,12 +1,12 @@
 /*
- * Aqara Radiator Thermostat E1 (SRTS-A01), v0.2.0
+ * Aqara Radiator Thermostat E1 (SRTS-A01), v0.2.1
  * Copyright 2026 Borislav Velkov. SPDX-License-Identifier: MIT
  * Independent implementation. Protocol reference: zigbee-herdsman-converters
  * src/devices/lumi.ts (SRTS-A01), src/lib/lumi.ts (lumi_trv and trv heartbeat).
  */
 import groovy.transform.Field
 
-@Field static final String VERSION = '0.2.0'
+@Field static final String VERSION = '0.2.1'
 @Field static final Map OPTIONS = [
     preset:[attr:0x0272, values:[manual:0, auto:1, away:2]],
     windowDetection:[attr:0x0273, values:[off:0, on:1]],
@@ -37,6 +37,8 @@ metadata {
         attribute 'deviceTemperature', 'number'
         attribute 'powerOutageCount', 'number'
         attribute 'internalHeatingSetpoint', 'number'
+        attribute 'heartbeatHeatingSample', 'string'
+        attribute 'requestedHeatingSample', 'string'
         attribute 'awayPresetTemperature', 'number'
         OPTIONS.each { key,spec -> attribute key,'string' }
         command 'setPreset', [[name:'Preset',type:'ENUM',constraints:['manual','auto','away']]]
@@ -105,7 +107,9 @@ List<String> setHeatingSetpoint(Object value) {
     if (getTemperatureScale() == 'F') c = (c - 32G) * 5G / 9G
     if (c < 5G || c > 30G) throw new IllegalArgumentException('Heating target must be 5 to 30 C')
     c = (c * 2G).setScale(0,BigDecimal.ROUND_HALF_UP) / 2G
-    dispatch(writeAttr(0x0201,0x0012,0x29,(c * 100G).intValue()))
+    List<String> result = dispatch(writeAttr(0x0201,0x0012,0x29,(c * 100G).intValue()))
+    heatingSample('requestedHeatingSample', c)
+    return result
 }
 List<String> optionCommands(String name,String value) {
     Map spec = OPTIONS[name]
@@ -212,6 +216,11 @@ void parseMap(Map msg) {
         handleAttribute(cluster,hex(attr.attrId)?.intValue(),attr.value.toString())
     }
 }
+private void heatingSample(String attributeName, BigDecimal celsius) {
+    BigDecimal target = getTemperatureScale() == 'F' ? celsius * 9G / 5G + 32G : celsius
+    sendEvent(name: attributeName, value: "${target.setScale(1, BigDecimal.ROUND_HALF_UP)}|${now()}")
+}
+
 void temperatureEvent(String name,BigDecimal c) {
     BigDecimal value = getTemperatureScale() == 'F' ? c * 9G / 5G + 32G : c
     sendEvent(name:name,value:value.setScale(1,BigDecimal.ROUND_HALF_UP),unit:getTemperatureScale())
@@ -269,7 +278,10 @@ void heartbeat(String raw) {
                 sendEvent(name:'firmwareVersion',value:'0.0.0_'+fw); break
             case 101: presetEvent(n); break
             case 102: temperatureEvent('temperature',n / 100G); break
-            case 103: temperatureEvent('internalHeatingSetpoint',n / 100G); break
+            case 103:
+                temperatureEvent('internalHeatingSetpoint', n / 100G)
+                heatingSample('heartbeatHeatingSample', n / 100G)
+                break
             case 104: sendEvent(name:'valveAlarm',value:n == 1L ? 'true' : 'false'); break
             case 105: if (n <= 100L) sendEvent(name:'battery',value:n,unit:'%'); break
         }

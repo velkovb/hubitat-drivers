@@ -1,0 +1,21 @@
+{
+  "packageName": "Aqara MCCGQ11LM Door and Window Sensor",
+  "author": "velkovb",
+  "version": "1.0.0",
+  "dateReleased": "2026-12-12",
+  "category": "Security",
+  "tags": [
+    "Zigbee"
+  ],
+  "releaseNotes": "Initial release. Open and closed events, battery percentage and voltage, internal device temperature, and counters verified on Hubitat.",
+  "licenseFile": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/LICENSE",
+  "drivers": [
+    {
+      "id": "b0ca6d4b-c462-4cbe-8ed4-ddb87a8466e9",
+      "name": "Aqara MCCGQ11LM Door and Window Sensor",
+      "namespace": "velkovb",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/mccgq11lm/aqara-mccgq11lm.groovy",
+      "required": true
+    }
+  ]
+}

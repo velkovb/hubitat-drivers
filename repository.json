@@ -67,6 +67,12 @@
       "category": "Safety & Security",
       "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/frient/smszb-120/packageManifest.json",
       "description": "Zigbee smoke alarm preview with network test events, diagnostics and timed siren commands."
+    },
+    {
+      "name": "Aqara MCCGQ11LM Door and Window Sensor",
+      "category": "Security",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/mccgq11lm/packageManifest.json",
+      "description": "Local Zigbee contact driver for MCCGQ11LM with battery percentage, voltage and device diagnostics."
     }
   ]
 }

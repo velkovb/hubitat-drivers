@@ -42,8 +42,13 @@ metadata {
     }
 }
 
-def on() { zigbee.on() }
-def off() { zigbee.off() }
+def on() {
+    zigbee.on() + zigbee.readAttribute(RELAY, 0, [destEndpoint: 1], 200)
+}
+
+def off() {
+    zigbee.off() + zigbee.readAttribute(RELAY, 0, [destEndpoint: 1], 200)
+}
 def identify() { zigbee.command(0x0003, 0x00, [destEndpoint: 1], 200, '0500') }
 
 def setInputSwitchType(String type) {

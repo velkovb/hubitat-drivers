@@ -1,0 +1,22 @@
+{
+  "packageName": "Shelly 1PM Gen4 (Local Zigbee)",
+  "author": "velkovb",
+  "version": "0.1.0",
+  "dateReleased": "2026-12-13",
+  "category": "Control",
+  "tags": [
+    "Zigbee"
+  ],
+  "releaseNotes": "Initial preview. Relay control, live electrical readings, and scheduled energy readback verified on Hubitat C-8 with a Shelly 1PM Gen4.",
+  "documentationLink": "https://github.com/velkovb/hubitat-drivers/tree/main/drivers/shelly/1pm-gen4",
+  "licenseFile": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/LICENSE",
+  "drivers": [
+    {
+      "id": "01a270cf-a3ff-7b3b-b1e1-3e06ba76965f",
+      "name": "Shelly 1PM Gen4 (Local Zigbee)",
+      "namespace": "velkovb",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/shelly/1pm-gen4/shelly-1pm-gen4.groovy",
+      "required": true
+    }
+  ]
+}

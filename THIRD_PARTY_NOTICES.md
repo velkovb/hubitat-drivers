@@ -62,3 +62,7 @@ Only a protocol constant informed this correction; no implementation was copied.
 ## Zemismart ZMS-206EU-2 screen switch
 
 The MIT-licensed driver in `drivers/zemismart/zms-206eu-2` uses the device fingerprints and Tuya datapoint mappings documented by [Zigbee2MQTT](https://www.zigbee2mqtt.io/devices/ZMS-206EU-2.html) and [zigbee-herdsman-converters](https://github.com/Koenkk/zigbee-herdsman-converters). [zigbee-herdsman](https://github.com/Koenkk/zigbee-herdsman) was consulted for the wire format. The driver is an independent Groovy implementation and bundles neither upstream project.
+
+## Shelly 1PM Gen4
+
+The local Hubitat driver is released under the repository MIT license. Protocol references include [Shelly's Zigbee cluster table](https://shelly-api-docs.shelly.cloud/gen2/Integrations/Zigbee/DeviceFeatures/) and the [Zigbee2MQTT device definition](https://www.zigbee2mqtt.io/devices/S4SW-001P16EU.html). The [joaomf and kkossev community driver](https://community.hubitat.com/t/shelly-1-pm-gen-4-zigbee-driver/153620) was used as a live baseline and a reference for fallback scaling. The [upstream parsing patch](https://github.com/joaomf/hubitat/pull/2) is maintained separately.

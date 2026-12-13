@@ -4,7 +4,7 @@ Hubitat driver for the full-size Shelly 1PM Gen4, model S4SW-001P16EU, Zigbee fi
 
 Assign the driver to the paired device, then run **Configure**. **Refresh** reads the relay and meter. **Identify** sends a five-second Zigbee Identify command. Configure, Refresh, and Identify contain no relay on/off commands.
 
-The driver reports switch state, watts, volts, amps, frequency, and delivered and produced energy. It reads the Zigbee scaling attributes and uses the community driver's divisors as fallbacks until a valid factor pair arrives. Confirm the units and automatic reporting on your firmware before using the readings for automations.
+The driver reports switch state, watts, volts, amps, frequency, and delivered and produced energy. It reads the Zigbee scaling attributes and uses the community driver's divisors as fallbacks until a valid factor pair arrives. While the relay is on, it checks once a minute and reads delivered energy if it has received no valid energy reading in the past minute. Confirm the units on your firmware before using the readings for automations.
 
 If a wall input is connected and your firmware exposes Zigbee endpoint 02, enable **Configure physical switch input**, save preferences, and run **Configure**. The driver probes that endpoint before binding it. **Set Input Switch Type** is available once the endpoint reports toggle or momentary mode. Watch `inputAction` for input changes and button gestures independently of the relay's `switch` attribute.
 

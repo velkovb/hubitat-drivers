@@ -11,6 +11,7 @@ This repository contains custom Hubitat drivers for devices that benefit from lo
 
 | Driver | Protocol | Status | Documentation |
 | --- | --- | --- | --- |
+| [Shelly 1PM Gen4 (Local Zigbee)](drivers/shelly/1pm-gen4/) | Zigbee | **Preview v0.1.0** — relay control, electrical readings, and scheduled energy readback tested on one Shelly | [Installation and validation](drivers/shelly/1pm-gen4/README.md) |
 | [POPP Radiator Thermostat](drivers/popp/radiator-thermostat/) | Z-Wave | **Preview v0.1.0** — queued heating targets and room-temperature reports | [Installation and features](drivers/popp/radiator-thermostat/README.md) |
 | [Aqara Power Plug H2 EU (SP-P05E)](drivers/aqara/h2-power-plug/) | Zigbee | **Preview v0.1.0** — relay, status LED and live watts tested on one plug | [Installation and validation](drivers/aqara/h2-power-plug/README.md) |
 | [Aqara H2 EU Wall Outlet (WP-P01D)](drivers/aqara/h2-wall-outlet/) | Zigbee | **Preview v0.7.0** — tested on one Hubitat C-8 and one outlet; some features remain experimental | [Features, installation and known limitations](drivers/aqara/h2-wall-outlet/README.md) |

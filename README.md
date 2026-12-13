@@ -59,6 +59,8 @@ hubitat-drivers/
 
 ## Issues and contributions
 
+See the [contribution guide](CONTRIBUTING.md) for the PR workflow, testing, attribution, and HPM release steps.
+
 Bug reports and pull requests are welcome. For driver problems, please include the device model and firmware (if known), Hubitat hub model and platform version, expected versus observed behavior, reproduction steps, and relevant **redacted** logs. Do not publish IP addresses, tokens or other identifying information.
 
 Changes should be tested with a noncritical device before being recommended more broadly. For new drivers, include a driver-specific README, a package manifest and appropriate attribution.

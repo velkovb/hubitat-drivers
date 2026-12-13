@@ -3,6 +3,7 @@ import groovy.transform.Field
 @Field static final int RELAY = 0x0006
 @Field static final int METERING = 0x0702
 @Field static final int INPUT_CONFIG = 0x0007
+@Field static final long ENERGY_STALE_MS = 60_000L
 @Field static final Map METRICS = [
     (0x0B04): [
         (0x050B): [name: 'power', unit: 'W', type: 0x29, multiplier: 0x0604, divisor: 0x0605, fallback: 100, precision: 3, invalid: 0x8000],
@@ -58,6 +59,8 @@ def setInputSwitchType(String type) {
 }
 
 def configure() {
+    unschedule('pollEnergyIfStale')
+    runEvery1Minute('pollEnergyIfStale')
     List commands = zigbee.configureReporting(RELAY, 0, 0x10, 0, 300, null, [destEndpoint: 1], 200)
     METRICS.each { int cluster, Map attributes ->
         attributes.each { int attribute, Map metric ->
@@ -80,6 +83,14 @@ def refresh() {
         commands += zigbee.readAttribute(cluster, attributes.keySet().toList(), [destEndpoint: 1], 200)
     }
     commands
+}
+
+void pollEnergyIfStale() {
+    if (device.currentValue('switch') != 'on' ||
+        now() - (state.lastDeliveredEnergyAt ?: 0L) < ENERGY_STALE_MS) return
+
+    List commands = zigbee.readAttribute(METERING, 0x0000, [destEndpoint: 1], 200)
+    sendHubCommand(new hubitat.device.HubMultiAction(commands, hubitat.device.Protocol.ZIGBEE))
 }
 
 def parse(String description) {
@@ -124,6 +135,7 @@ def parse(String description) {
             Number divisor = clusterFactors[metric.divisor.toString()]
             BigDecimal scaled = multiplier && divisor ?
                 (raw * multiplier).toBigDecimal() / divisor : raw.toBigDecimal() / metric.fallback
+            if (cluster == METERING && id == 0x0000) state.lastDeliveredEnergyAt = now()
             publish(metric.name, scaled.setScale(metric.precision, java.math.RoundingMode.HALF_UP), metric.unit)
         }
     }

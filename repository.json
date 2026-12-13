@@ -73,6 +73,12 @@
       "category": "Security",
       "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/aqara/mccgq11lm/packageManifest.json",
       "description": "Local Zigbee contact driver for MCCGQ11LM with battery percentage, voltage and device diagnostics."
+    },
+    {
+      "name": "Shelly 1PM Gen4 (Local Zigbee)",
+      "category": "Control",
+      "location": "https://raw.githubusercontent.com/velkovb/hubitat-drivers/main/drivers/shelly/1pm-gen4/packageManifest.json",
+      "description": "Local Zigbee relay for the full-size Shelly 1PM Gen4 with electrical metering and cumulative energy readback."
     }
   ]
 }

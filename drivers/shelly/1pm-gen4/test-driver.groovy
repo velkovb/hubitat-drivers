@@ -75,6 +75,8 @@ local.report(cluster: '0702', attrId: '0000', value: '000000030D40', additionalA
 assert local.attributes.energy == 200
 
 assert !local.driver.configure().any { row -> row.contains([destEndpoint: 2]) || row[0] in ['on', 'off', 'command'] }
+assert local.driver.on() == [['on'], ['read', 6, 0, [destEndpoint: 1], 200]]
+assert local.driver.off() == [['off'], ['read', 6, 0, [destEndpoint: 1], 200]]
 assert local.driver.identify() == [['command', 0x0003, 0x00, [destEndpoint: 1], 200, '0500']]
 assert local.driver.setInputSwitchType('momentary') == null
 local.settings.enableInput = true

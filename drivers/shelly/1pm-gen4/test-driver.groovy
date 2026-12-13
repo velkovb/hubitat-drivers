@@ -5,6 +5,8 @@ def fixture = { File source ->
     Map attributes = [:]
     List events = []
     List schedules = []
+    List sent = []
+    Map clock = [value: 1_000_000L]
     Map ctx = [
         metadata: { Closure ignored -> },
         device: [currentValue: { String name -> attributes[name] }],
@@ -17,6 +19,10 @@ def fixture = { File source ->
         currentCalibration: null,
         acFrequencyCalibration: null,
         runIn: { int secs, String handler -> schedules << [secs, handler] },
+        unschedule: { String handler -> schedules.removeAll { it == [60, handler] } },
+        runEvery1Minute: { String handler -> schedules << [60, handler] },
+        now: { clock.value },
+        sendHubCommand: { action -> sent.addAll(action.commands) },
         zigbee: [
             parseDescriptionAsMap: { String ignored -> attributes.message },
             readAttribute: { Object... parameters -> [['read', *parameters]] },
@@ -33,12 +39,20 @@ def fixture = { File source ->
     ]
     // Hubitat supplies these types on the hub; the offline tests inspect commands before dispatch.
     GroovyClassLoader loader = new GroovyClassLoader()
-    loader.parseClass('package hubitat.device; class HubAction {}; class HubMultiAction {}; enum Protocol { ZIGBEE }')
+    loader.parseClass('''package hubitat.device
+        class HubAction {}
+        class HubMultiAction {
+            List commands
+            HubMultiAction(List commands, Protocol protocol) { this.commands = commands }
+        }
+        enum Protocol { ZIGBEE }
+    ''')
     loader.parseClass('package hubitat.zigbee.zcl; class DataType {}')
     def driver = new GroovyShell(loader, new Binding(ctx)).parse(source)
     driver.run()
     [
         driver: driver, attributes: attributes, events: events, schedules: schedules, settings: ctx.settings,
+        clock: clock, sent: sent,
         report: { Map message ->
             attributes.message = [endpoint: '01'] + message
             driver.parse('test message')
@@ -71,6 +85,18 @@ local.report(cluster: '0702', attrId: '0000', value: '0000000186A0', additionalA
 ])
 assert local.attributes.energy == 200
 assert local.attributes.producedEnergy == 0.002
+local.driver.pollEnergyIfStale()
+assert local.sent.empty
+local.report(cluster: '0006', attrId: '0000', value: '01')
+local.driver.pollEnergyIfStale()
+assert local.sent.empty
+local.clock.value += 60_000L
+local.driver.pollEnergyIfStale()
+assert local.sent == [['read', 0x0702, 0, [destEndpoint: 1], 200]]
+local.report(cluster: '0702', attrId: '0000', value: '0000000186A0')
+local.driver.pollEnergyIfStale()
+assert local.sent.size() == 1
+local.report(cluster: '0006', attrId: '0000', value: '00')
 local.report(cluster: '0702', attrId: '0000', value: '000000030D40', additionalAttrs: [[attrId: '0300', value: '01']])
 assert local.attributes.energy == 200
 
@@ -82,7 +108,7 @@ assert local.driver.setInputSwitchType('momentary') == null
 local.settings.enableInput = true
 assert local.driver.configure().contains(['read', 7, 0, [destEndpoint: 2], 200])
 local.report(endpoint: '02', cluster: '0007', attrId: '0000', value: '01')
-assert local.schedules == [[1, 'bindSwitchInput']]
+assert local.schedules == [[60, 'pollEnergyIfStale'], [1, 'bindSwitchInput']]
 assert local.driver.setInputSwitchType('toggle')[0] == ['write', 7, 0, 0x30, 0, [destEndpoint: 2], 200]
 local.report(sourceEndpoint: '02', cluster: '0006', command: '01', isClusterSpecific: true)
 local.report(sourceEndpoint: '02', cluster: '0005', command: '05', data: ['00', '00', '02'], isClusterSpecific: true)
